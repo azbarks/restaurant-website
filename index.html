@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restaurant Notes</title>
+<meta name="description" content="A personal restaurant log for iPhone. Remember where you've eaten, what you ordered, how good it was, and whether you'd order it again — with photos, 1–10 ratings, and a list of places you want to try.">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<style>
+
+/* ── Hero ── */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 60px;
+  align-items: center;
+  padding: 80px 0 72px;
+}
+
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--ember-pale);
+  color: var(--ember);
+  font-size: .82rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 20px;
+  margin-bottom: 22px;
+}
+
+.hero h1 {
+  font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 22px;
+  color: var(--ink);
+}
+
+.hero h1 em {
+  font-style: normal;
+  color: var(--ember);
+}
+
+.hero-sub {
+  font-size: 1.1rem;
+  color: var(--ink-muted);
+  max-width: 46ch;
+  margin-bottom: 36px;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.btn-soon {
+  background: var(--ember-pale);
+  color: var(--ember);
+  border: 1.5px solid var(--ember);
+  cursor: default;
+}
+.btn-soon:hover { transform: none; box-shadow: none; }
+
+.hero-phone {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.phone-frame {
+  width: 240px;
+  background: var(--nav-bg);
+  border-radius: 38px;
+  border: 6px solid rgba(255,255,255,.12);
+  box-shadow: 0 30px 80px rgba(1,64,66,.32), 0 0 0 1px rgba(255,255,255,.04);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.phone-notch {
+  width: 80px;
+  height: 26px;
+  background: var(--nav-bg);
+  border-radius: 0 0 16px 16px;
+  align-self: center;
+  margin-top: -1px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+}
+
+/* The mock screen is always light, like the app in light mode. */
+.phone-screen {
+  flex: 1;
+  background: #F2F2F7;
+  padding: 14px 12px 18px;
+  overflow: hidden;
+}
+
+.mock-title {
+  font-family: system-ui, sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  color: #111;
+  margin-bottom: 10px;
+}
+
+.mock-list {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  overflow: hidden;
+}
+
+.mock-row {
+  display: flex;
+  gap: 9px;
+  padding: 9px 10px;
+  border-bottom: 1px solid #ECECEF;
+  align-items: center;
+}
+.mock-row:last-child { border-bottom: none; }
+
+.mock-thumb {
+  width: 34px; height: 34px;
+  border-radius: 7px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+}
+/* Food-photo stand-ins */
+.thumb-a { background: linear-gradient(135deg, #8E3B1E, #E4693F); }
+.thumb-b { background: linear-gradient(135deg, #2F6B3A, #8CC084); }
+.thumb-c { background: linear-gradient(135deg, #A36A1C, #F2C46B); }
+.thumb-d { background: linear-gradient(135deg, #5B6A75, #AFC0CC); }
+
+.mock-body { flex: 1; min-width: 0; }
+.mock-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.mock-meat {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #111;
+  white-space: nowrap;
+}
+.mock-pill {
+  font-size: 8.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 8px;
+}
+/* Rating badge, colored by score like the app */
+.mock-rate {
+  width: 26px; height: 26px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+}
+.rate-top { background: #008C59; }
+.rate-hi  { background: #34C759; }
+.rate-mid { background: #FF9500; }
+.mock-dist {
+  font-size: 9px;
+  color: #8A8A90;
+  white-space: nowrap;
+}
+.mock-search {
+  background: #E3E3E8;
+  border-radius: 8px;
+  font-size: 10px;
+  color: #8A8A90;
+  padding: 5px 8px;
+  margin-bottom: 7px;
+}
+.mock-chips { display: flex; gap: 4px; margin-bottom: 8px; flex-wrap: nowrap; overflow: hidden; }
+.mock-chip {
+  font-size: 8.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 9px;
+  background: #fff;
+  color: #333;
+  border: 1px solid #DDDDE2;
+  white-space: nowrap;
+}
+.mock-chip.on { background: #014042; color: #fff; border-color: #014042; }
+.mock-sub {
+  font-size: 10.5px;
+  color: #8A8A90;
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mock-meta {
+  font-size: 9.5px;
+  color: #8A8A90;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Trust bar ── */
+.trust-bar {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 24px 0;
+  display: flex;
+  gap: 40px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.trust-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: .9rem;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+.trust-icon { font-size: 1.2rem; }
+
+/* ── Features ── */
+.features { padding: 80px 0 0; }
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+.feature-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: var(--shadow);
+}
+.feature-icon {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  margin-bottom: 16px;
+}
+.icon-ember { background: var(--ember-pale); }
+.icon-flame { background: var(--flame-light); }
+
+.feature-card h3 {
+  font-size: 1.1rem;
+  margin-bottom: 8px;
+}
+.feature-card p {
+  font-size: .92rem;
+  color: var(--ink-muted);
+  line-height: 1.55;
+}
+
+/* ── How it works ── */
+.how {
+  padding: 80px 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+}
+.how-steps { display: flex; flex-direction: column; gap: 28px; }
+.step {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+}
+.step-num {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: var(--ember);
+  color: white;
+  font-weight: 700;
+  font-size: .9rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.step-body h4 { font-size: 1rem; margin-bottom: 4px; }
+.step-body p  { font-size: .9rem; color: var(--ink-muted); max-width: 38ch; }
+
+.how-visual {
+  background: var(--char-deep);
+  border-radius: 16px;
+  height: 340px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.how-visual img {
+  width: 220px;
+  height: 220px;
+  border-radius: 48px;
+  box-shadow: 0 20px 60px rgba(1,64,66,.30);
+}
+
+/* ── iCloud band ── */
+.icloud-band {
+  margin-top: 80px;
+  background: var(--char-deep);
+  border-radius: 16px;
+  padding: 48px 52px;
+  display: flex;
+  gap: 40px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.icloud-band h2 {
+  color: white;
+  font-size: 1.7rem;
+  margin-bottom: 10px;
+}
+.icloud-band p {
+  color: #BFD4D2;
+  font-size: .95rem;
+}
+.icloud-band .btn-primary { white-space: nowrap; }
+
+/* ── Responsive ── */
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; padding-top: 56px; }
+  .hero-phone { display: none; }
+  .how { grid-template-columns: 1fr; }
+  .how-visual { display: none; }
+  .icloud-band { padding: 32px 24px; }
+}
+</style>
+</head>
+<body>
+
+<nav class="site-nav" aria-label="Site navigation">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <img src="images/icon.png" alt="" class="nav-logo-icon">
+      Restaurant Notes
+    </a>
+    <ul class="nav-links">
+      <li><a href="help.html">Help</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="support.html">Support</a></li>
+      <li><a href="#download" class="nav-cta">Download</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+<div class="page-content">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="hero-tag">
+        <span>📱</span> Coming soon to the App Store
+      </div>
+      <h1>Walk in and know <em>what to order</em></h1>
+      <p class="hero-sub">Restaurant Notes is your own record of every place you've eaten — what you ordered, a photo of it, how good it was, and whether you'd get it again. So the next time you sit down, you already know.</p>
+      <div class="hero-actions" id="download">
+        <!-- TODO at release: swap for the real App Store link
+             <a href="https://apps.apple.com/us/app/restaurant-notes/id…" class="btn btn-primary" target="_blank" rel="noopener">⬇ Download on the App Store</a> -->
+        <span class="btn btn-soon" aria-label="Restaurant Notes is coming soon to the App Store">🍽 Coming soon to the App Store</span>
+        <a href="help.html" class="btn btn-ghost">See how it works</a>
+      </div>
+    </div>
+
+    <div class="hero-phone" aria-hidden="true">
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="mock-title">Restaurants</div>
+          <div class="mock-search">🔍 Search restaurants &amp; dishes</div>
+          <div class="mock-chips"><span class="mock-chip on">East Valley ▾</span><span class="mock-chip">★ 8+</span><span class="mock-chip">⌂ Home</span></div>
+          <div class="mock-list">
+            <div class="mock-row">
+              <div class="mock-thumb thumb-a"></div>
+              <div class="mock-body">
+                <div class="mock-meat">Casa Azul</div>
+                <div class="mock-sub">Mexican · Gilbert</div>
+                <div class="mock-meta">Last Nov 7 · 🍴 Al Pastor ×4</div>
+              </div>
+              <div><div class="mock-rate rate-top">9</div><div class="mock-dist">2.1 mi</div></div>
+            </div>
+            <div class="mock-row">
+              <div class="mock-thumb thumb-b"></div>
+              <div class="mock-body">
+                <div class="mock-meat">Green Fork Kitchen</div>
+                <div class="mock-sub">American · Mesa</div>
+                <div class="mock-meta">Last Oct 30 · Patio</div>
+              </div>
+              <div><div class="mock-rate rate-hi">8</div><div class="mock-dist">4.6 mi</div></div>
+            </div>
+            <div class="mock-row">
+              <div class="mock-thumb thumb-c"></div>
+              <div class="mock-body">
+                <div class="mock-meat">Desert Smoke BBQ</div>
+                <div class="mock-sub">BBQ · Chandler</div>
+                <div class="mock-meta">Last Oct 12</div>
+              </div>
+              <div><div class="mock-rate rate-mid">6</div><div class="mock-dist">6.0 mi</div></div>
+            </div>
+            <div class="mock-row">
+              <div class="mock-thumb thumb-d"></div>
+              <div class="mock-body">
+                <div class="mock-meat">Mariscos El Faro</div>
+                <div class="mock-sub">Seafood · Queen Creek</div>
+                <div class="mock-meta">Been here · no date</div>
+              </div>
+              <div><div class="mock-rate rate-hi">8</div><div class="mock-dist">9.3 mi</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust bar -->
+  <div class="trust-bar">
+    <div class="trust-item"><span class="trust-icon">☁️</span> No account to create — uses your Apple ID</div>
+    <div class="trust-item"><span class="trust-icon">🔒</span> Your notes stay in your own iCloud account</div>
+    <div class="trust-item"><span class="trust-icon">🚫</span> No ads. No subscriptions. No tracking.</div>
+    <div class="trust-item"><span class="trust-icon">🍎</span> iPhone · iOS 17.6 or later</div>
+  </div>
+
+  <!-- Features -->
+  <section class="features">
+    <p class="eyebrow">What's inside</p>
+    <h2 class="section-title">Your notes, not a review site</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon icon-ember">📸</div>
+        <h3>Every dish, with a photo</h3>
+        <p>Snap the plate, give it a 1–10, and jot what you liked and didn't. Mark whether you'd <strong>order it again</strong> — that's the part you'll want next time.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-flame">🔁</div>
+        <h3>The usual, listed once</h3>
+        <p>Get the same margarita every visit? It shows up once with <strong>×N</strong> and a history of every time you had it. Tap <strong>Had It Again</strong> to log it in a second — photo optional.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-ember">👉</div>
+        <h3>Swipe through the menu you know</h3>
+        <p>Sitting at the table? Open any dish and swipe left and right through everything you've had there.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-flame">🔖</div>
+        <h3>Want to Go</h3>
+        <p>Save the places people tell you about, with who said so and what to order. The first time you log a visit, it moves to your Restaurants list by itself.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-ember">📍</div>
+        <h3>Organized by where you eat</h3>
+        <p>Areas, regions, and cities — Phoenix → East Valley → Gilbert, or Puerto Peñasco. Set a Home in each area to see how far every place is from where you're staying.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-flame">🗺️</div>
+        <h3>Find it, map it, go</h3>
+        <p>Look a restaurant up on Apple Maps to fill in the address and phone. See every place on a map colored by rating, and get directions in Apple or Google Maps.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="how">
+    <div>
+      <p class="eyebrow">How it works</p>
+      <h2 class="section-title">Order, snap, rate — then remember</h2>
+      <div class="how-steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h4>Add the restaurant</h4>
+            <p>Search Apple Maps from the table, or add an old favorite with no date at all.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h4>Add what you ordered</h4>
+            <p>A photo, a rating, and a word or two. The dish is filed under today's visit automatically.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h4>Come back smarter</h4>
+            <p>Search "tacos" or "patio" across every place you've been, or filter to 8+ near home.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="how-visual" aria-hidden="true"><img src="images/icon.png" alt=""></div>
+  </section>
+
+  <!-- iCloud band -->
+  <div class="icloud-band">
+    <div>
+      <h2>Your restaurant notes, always with you</h2>
+      <p>Restaurant Notes keeps everything in iCloud with the Apple ID you already use — no account to create. A one-file backup, photos included, is a tap away in Settings.</p>
+    </div>
+    <a href="help.html" class="btn btn-primary">Read the Help</a>
+  </div>
+
+</div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>© 2026 Restaurant Notes · Built by Bruce Barclay</span>
+    <ul class="footer-links">
+      <li><a href="help.html">Help</a></li>
+      <li><a href="privacy.html">Privacy Policy</a></li>
+      <li><a href="support.html">Support</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

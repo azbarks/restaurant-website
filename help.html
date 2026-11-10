@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Help — Restaurant Notes</title>
+<meta name="description" content="How to use Restaurant Notes — restaurants and dishes, 1–10 ratings, repeat dishes, Want to Go, areas and Homes, search and filters, directions, and backup.">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<style>
+.help-hero {
+  padding: 60px 0 48px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 56px;
+}
+.help-hero h1 { font-size: clamp(2rem, 4vw, 2.8rem); margin-top: .3em; }
+.help-hero p  { font-size: 1.05rem; color: var(--ink-muted); margin-top: .7em; }
+
+.help-layout {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 48px;
+  align-items: start;
+}
+
+/* Sidebar */
+.help-sidebar {
+  position: sticky;
+  top: 80px;
+}
+.help-sidebar nav { display: flex; flex-direction: column; gap: 4px; }
+.help-sidebar a {
+  color: var(--ink-muted);
+  font-size: .92rem;
+  font-weight: 500;
+  padding: 7px 12px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+  transition: background .12s, color .12s;
+}
+.help-sidebar a:hover,
+.help-sidebar a.active {
+  background: var(--ember-pale);
+  color: var(--ember);
+}
+.help-sidebar .section-group {
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  padding: 16px 12px 4px;
+}
+
+/* Content */
+.help-section {
+  margin-bottom: 64px;
+  scroll-margin-top: 80px;
+}
+.help-section h2 {
+  font-size: 1.55rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 28px;
+}
+.help-section h2 .tab-icon {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  background: var(--ember-pale);
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+.flame-bg { background: var(--flame-light) !important; }
+
+.help-section h3 {
+  font-size: 1.08rem;
+  margin: 24px 0 8px;
+  color: var(--ink);
+}
+.help-section p {
+  font-size: .96rem;
+  color: var(--ink-muted);
+  line-height: 1.65;
+  max-width: 62ch;
+}
+.help-section ul, .help-section ol {
+  margin: 8px 0 8px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.help-section li {
+  font-size: .95rem;
+  color: var(--ink-muted);
+  line-height: 1.6;
+  max-width: 60ch;
+}
+
+/* Q&A */
+.faq-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.faq-item summary {
+  padding: 15px 20px;
+  font-weight: 600;
+  font-size: .97rem;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--surface);
+  color: var(--ink);
+  user-select: none;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: '+'; font-size: 1.2rem; color: var(--ember); transition: transform .2s; }
+.faq-item[open] summary::after { transform: rotate(45deg); }
+.faq-item[open] summary { border-bottom: 1px solid var(--border); }
+.faq-body {
+  padding: 16px 20px;
+  font-size: .93rem;
+  color: var(--ink-muted);
+  line-height: 1.65;
+  background: var(--ground);
+}
+.faq-body p + p { margin-top: .7em; }
+
+/* Tip box */
+.tip {
+  background: var(--ember-pale);
+  border-left: 3px solid var(--ember);
+  border-radius: 0 8px 8px 0;
+  padding: 14px 18px;
+  margin: 16px 0;
+  font-size: .93rem;
+  color: var(--ink);
+}
+.tip strong { color: var(--ember); }
+
+/* Status pills */
+.actions-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 14px 0;
+}
+.action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: .85rem;
+  font-weight: 600;
+  border: 1.5px solid;
+}
+/* Same colors as the app's rating badges */
+.pill-red    { border-color: #E5483C; color: #E5483C; background: rgba(229,72,60,.10); }
+.pill-orange { border-color: #E08A1F; color: #E08A1F; background: rgba(224,138,31,.10); }
+.pill-green  { border-color: #2E9E4F; color: #2E9E4F; background: rgba(46,158,79,.10); }
+.pill-deep   { border-color: #008C59; color: #008C59; background: rgba(0,140,89,.12); }
+code { font-size: .85em; background: var(--ember-pale); padding: 1px 5px; border-radius: 4px; word-break: break-all; }
+
+/* Field table */
+.field-table {
+  width: 100%;
+  max-width: 640px;
+  border-collapse: collapse;
+  font-size: .9rem;
+  margin: 16px 0 18px;
+}
+.field-table th {
+  background: var(--ember-pale);
+  color: var(--ember);
+  font-weight: 700;
+  text-align: left;
+  padding: 9px 14px;
+  border-bottom: 2px solid var(--border);
+}
+.field-table td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink-muted);
+  vertical-align: top;
+}
+.field-table td:first-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.field-table tr:last-child td { border-bottom: none; }
+
+@media (max-width: 700px) {
+  .help-layout { grid-template-columns: 1fr; }
+  .help-sidebar { display: none; }
+  .field-table td:first-child { white-space: normal; }
+}
+</style>
+</head>
+<body>
+
+<nav class="site-nav" aria-label="Site navigation">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <img src="images/icon.png" alt="" class="nav-logo-icon">
+      Restaurant Notes
+    </a>
+    <ul class="nav-links">
+      <li><a href="help.html" aria-current="page">Help</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="support.html">Support</a></li>
+      <li><a href="index.html#download" class="nav-cta">Download</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+<div class="page-content">
+
+  <div class="help-hero">
+    <p class="eyebrow">Documentation</p>
+    <h1>How to use Restaurant Notes</h1>
+    <p>The five tabs, adding a restaurant and what you ordered, repeat dishes, places you want to try, areas and Homes, filters, and backing everything up.</p>
+  </div>
+
+  <div class="help-layout">
+
+    <!-- Sidebar -->
+    <aside class="help-sidebar">
+      <nav aria-label="Help sections">
+        <div class="section-group">Start Here</div>
+        <a href="#getting-started">🚀 Getting Started</a>
+        <a href="#ratings">🔢 Ratings</a>
+        <div class="section-group">Tabs</div>
+        <a href="#restaurants">🍴 Restaurants</a>
+        <a href="#want-to-go">🔖 Want to Go</a>
+        <a href="#dishes">📸 Dishes</a>
+        <a href="#map">🗺️ Map</a>
+        <a href="#settings">⚙️ Settings</a>
+        <div class="section-group">Your notes</div>
+        <a href="#adding">➕ Adding a restaurant</a>
+        <a href="#restaurant-page">📄 A restaurant's page</a>
+        <a href="#adding-dish">🍽 Adding a dish</a>
+        <a href="#repeat-dishes">🔁 The usual — repeat dishes</a>
+        <a href="#visits">📅 Visits &amp; past favorites</a>
+        <div class="section-group">Finding things</div>
+        <a href="#search">🔍 Search &amp; filters</a>
+        <a href="#areas">📍 Areas, cities &amp; Homes</a>
+        <a href="#directions">🚗 Directions</a>
+        <div class="section-group">Your data</div>
+        <a href="#backup">💾 Backup &amp; Restore</a>
+        <a href="#faq">❓ FAQ</a>
+      </nav>
+    </aside>
+
+    <!-- Main content -->
+    <div class="help-content">
+
+      <section class="help-section" id="getting-started">
+        <h2><span class="tab-icon">🚀</span> Getting Started</h2>
+        <p>Restaurant Notes is your own record of where you've eaten and what you thought — not a review site. Each restaurant keeps the dishes you ordered, with a photo, a 1–10 rating, what you liked and didn't, and whether you'd order it again. The next time you walk in, you know what to get.</p>
+
+        <h3>Your first few minutes in the app</h3>
+        <ol>
+          <li>On the <strong>Restaurants</strong> tab, tap <strong>+</strong> and use <strong>Find on Apple Maps</strong> to add a place you like. Address, phone, and map location fill in for you.</li>
+          <li>Open it and tap <strong>Add Dish</strong>. Take a picture, give it a rating, and save. That records a visit for today.</li>
+          <li>Add a few old favorites too — turn on <strong>I've eaten here</strong> and leave the date off if you don't remember it.</li>
+          <li>Somebody tells you about a place? Add it on the <strong>Want to Go</strong> tab.</li>
+        </ol>
+        <div class="tip"><strong>Tip:</strong> Phoenix (East Valley, West Valley, Northeast Valley, Central) and Puerto Peñasco are already set up. Add your own areas any time in <strong>Settings → Areas &amp; Cities</strong>.</div>
+      </section>
+
+      <section class="help-section" id="ratings">
+        <h2><span class="tab-icon flame-bg">🔢</span> Ratings</h2>
+        <p>Restaurants and dishes are rated <strong>1 to 10</strong>. Leave it blank if you haven't decided. The number shows on a colored badge so good places stand out:</p>
+        <div class="actions-row">
+          <span class="action-pill pill-red">1–4</span>
+          <span class="action-pill pill-orange">5–6</span>
+          <span class="action-pill pill-green">7–8</span>
+          <span class="action-pill pill-deep">9–10</span>
+        </div>
+        <p>A dish also has <strong>Order again?</strong> — Yes, No, or not sure. That's often more useful than the number: a 6 you'd happily order again beats an 8 you're glad you tried once.</p>
+      </section>
+
+      <section class="help-section" id="restaurants">
+        <h2><span class="tab-icon">🍴</span> Restaurants</h2>
+        <p>Every place you've eaten. Each row shows the restaurant's photo (from your latest dish), cuisine and city, your rating, when you were last there, and how far away it is.</p>
+        <h3>Filters under the search bar</h3>
+        <ul>
+          <li><strong>Area / City ▾</strong> — narrow to an area, a region, or one city.</li>
+          <li><strong>★ Rating ▾</strong> — only places rated 9+, 8+, and so on.</li>
+          <li><strong>Home / Here</strong> — measure distance from your area's Home or from where you're standing.</li>
+          <li><strong>Zoom-out chips</strong> — when a city is picked, "All of East Valley" or "All of Phoenix" widens it in one tap.</li>
+          <li><strong>Tag chips</strong> — your most-used cuisines and tags (Mexican, Patio, BYOB…) for that area.</li>
+        </ul>
+        <p>All of these stack, along with the search text. If the list ever comes up empty, tap <strong>Clear Filters</strong>.</p>
+        <h3>Sorting</h3>
+        <p>Use the sort menu to order by last visit, rating, name, or nearest.</p>
+      </section>
+
+      <section class="help-section" id="want-to-go">
+        <h2><span class="tab-icon flame-bg">🔖</span> Want to Go</h2>
+        <p>Places you've heard about but haven't tried. Tap <strong>+</strong> here to add one — there's no rating yet, and the notes are a good spot for who told you about it and what they said to order.</p>
+        <p>You never move a place by hand. The first time you <strong>Log Visit</strong> or <strong>Add Dish</strong> there — or turn on <strong>I've been here before</strong> when editing it — it moves to the Restaurants tab with everything you saved.</p>
+        <p>Want to Go has its own sort (Recently Added, Name, or Nearest) and shares the same filters as Restaurants.</p>
+      </section>
+
+      <section class="help-section" id="dishes">
+        <h2><span class="tab-icon">📸</span> Dishes</h2>
+        <p>A photo grid of everything you've ordered, across every restaurant. A dish you've had more than once shows <strong>×N</strong> instead of appearing over and over.</p>
+        <ul>
+          <li>Search works here too — try "tacos" or "margarita".</li>
+          <li>The <strong>Order Again</strong> filter shows only dishes you said you'd get again.</li>
+          <li>Dishes you've hidden aren't shown. Turn on <strong>Include Hidden Dishes</strong> in the sort menu to see them.</li>
+        </ul>
+        <p>Tap a dish to open it, then swipe left and right through everything you've had at that restaurant.</p>
+      </section>
+
+      <section class="help-section" id="map">
+        <h2><span class="tab-icon flame-bg">🗺️</span> Map</h2>
+        <p>Every restaurant with a map location, as a pin colored by your rating. Tap a pin for a quick card, and tap the card to open the restaurant.</p>
+      </section>
+
+      <section class="help-section" id="settings">
+        <h2><span class="tab-icon">⚙️</span> Settings</h2>
+        <ul>
+          <li><strong>Areas &amp; Cities</strong> — add or rename areas, move cities between regions, and set a Home for each area.</li>
+          <li><strong>Directions</strong> — Apple Maps or Google Maps.</li>
+          <li><strong>Export Backup</strong> / <strong>Import Backup</strong> — see <a href="#backup">Backup &amp; Restore</a>.</li>
+          <li><strong>Delete All Restaurants</strong> — removes every restaurant, visit, dish, and photo on all your devices. Areas &amp; Cities are kept.</li>
+          <li><strong>Version</strong> — the app's version and build number, handy for a bug report.</li>
+        </ul>
+      </section>
+
+      <section class="help-section" id="adding">
+        <h2><span class="tab-icon flame-bg">➕</span> Adding a restaurant</h2>
+        <p>Tap <strong>+</strong> on Restaurants or Want to Go.</p>
+        <h3>Find on Apple Maps</h3>
+        <p>Type a name and pick the match. Restaurant Notes fills in the name, address, city, phone, website, and map location. With nothing typed, it lists restaurants right around you — handy when you're sitting in one.</p>
+        <p>If you've set a Home for an area, you can search near <strong>Near Me</strong> or near that Home. When you're far from home (say, adding Gilbert places from Puerto Peñasco), it picks the Home for you.</p>
+        <h3>The rest of the form</h3>
+        <ul>
+          <li><strong>I've eaten here</strong> — on for places you've been; off makes it a Want to Go place. <strong>I remember when</strong> adds a date for that first visit.</li>
+          <li><strong>City</strong> — if it's a city you haven't used, you'll be asked which region it belongs in.</li>
+          <li><strong>Cuisine and tags</strong> — pick from suggestions or type your own (Patio, BYOB, Dog friendly…).</li>
+          <li><strong>Rating</strong>, <strong>price</strong>, and <strong>notes</strong>.</li>
+        </ul>
+        <p>Adding a batch of old favorites? <strong>Save &amp; Add Another</strong> keeps the form open.</p>
+      </section>
+
+      <section class="help-section" id="restaurant-page">
+        <h2><span class="tab-icon">📄</span> A restaurant's page</h2>
+        <p>At the top: name, cuisine, price, city, distance, and when you were last there. Then three buttons:</p>
+        <ul>
+          <li><strong>Add Dish</strong> — record something you ordered.</li>
+          <li><strong>Log Visit</strong> — record that you went, on any date, with an optional note. No dish needed.</li>
+          <li><strong>Directions</strong> — open your maps app.</li>
+        </ul>
+        <p>Below that: your <strong>Dishes</strong> (each one listed once, with ×N if you've had it more than once), your notes, every <strong>Visit</strong> (tap one to change its date or note), and the restaurant's details. Hidden dishes still show here, marked with a crossed-out eye.</p>
+      </section>
+
+      <section class="help-section" id="adding-dish">
+        <h2><span class="tab-icon flame-bg">🍽</span> Adding a dish</h2>
+        <ul>
+          <li><strong>Photo</strong> — take one, or pick one from your library. A library photo sets the dish's date to when the picture was taken, so you can backfill old meals. Photos are optional.</li>
+          <li><strong>Rating</strong> and <strong>Order again?</strong></li>
+          <li><strong>Description</strong>, <strong>Liked</strong>, and <strong>Didn't Like</strong>.</li>
+          <li><strong>Date</strong> — the dish is filed under that day's visit, which is created if needed.</li>
+          <li><strong>Show on Dishes tab</strong> — turn off to keep it off the Dishes tab (see below).</li>
+        </ul>
+        <p>Tap any dish photo to see it full screen; pinch or double-tap to zoom.</p>
+      </section>
+
+      <section class="help-section" id="repeat-dishes">
+        <h2><span class="tab-icon">🔁</span> The usual — repeat dishes</h2>
+        <p>Order the same thing every time? Restaurant Notes treats every order with the same name at the same restaurant as one dish ordered several times. It's listed once, with <strong>×N</strong>, and its page shows <strong>every time you've had it</strong> — date, rating, and what you thought that day.</p>
+        <h3>Logging it again</h3>
+        <ul>
+          <li>On the dish's page, tap <strong>Had It Again</strong>. Name, rating, and description are filled in — change anything, add a photo if you like, and save.</li>
+          <li>Or tap <strong>Add Dish</strong> on the restaurant: dishes you've had there before appear as chips under <strong>Had here before</strong>. Tap one to fill in the form.</li>
+        </ul>
+        <p>The rating and order-again shown for the dish are from the most recent time you set them.</p>
+        <h3>Keeping a dish to yourself</h3>
+        <p>Tap the <strong>On Dishes Tab</strong> button on a dish's page to hide it. A hidden dish — a forgettable drink, or a bad plate you want to remember to avoid — still shows on that restaurant's page but stays off the Dishes tab.</p>
+        <h3>Swipe through a restaurant's dishes</h3>
+        <p>Open any dish and swipe left or right to go through everything you've had there. The top of the screen shows "Dish 2 of 6".</p>
+      </section>
+
+      <section class="help-section" id="visits">
+        <h2><span class="tab-icon flame-bg">📅</span> Visits &amp; past favorites</h2>
+        <p>You never create a visit by hand: adding a dish files it under that day's visit. Use <strong>Log Visit</strong> to record a day you went without adding a dish, or to backfill an earlier visit.</p>
+        <p>Got the date wrong? Tap the visit and change it. If another visit is already on the new day, the two are merged.</p>
+        <p>For places you've been but can't date, turn on <strong>I've eaten here</strong> without a date. They read <strong>Been here · no date</strong> and sort below the ones with dates.</p>
+      </section>
+
+      <section class="help-section" id="search">
+        <h2><span class="tab-icon">🔍</span> Search &amp; filters</h2>
+        <p>Search on the Restaurants and Dishes tabs looks through restaurant names, cuisines, tags, cities, regions, your notes, and every dish's name, description, likes, and dislikes.</p>
+        <ul>
+          <li>Every word you type has to match — "gilbert tacos" finds taco places in Gilbert.</li>
+          <li>Plurals and apostrophes don't matter: "taco's", "tacos", and "taco" all match.</li>
+          <li>A few words match their close cousins: <em>outside</em> / <em>outdoor</em> / <em>patio</em>, <em>dog</em> / <em>pet</em>, <em>bbq</em> / <em>barbecue</em>.</li>
+          <li>When a dish matched, the restaurant row shows it, like "🍴 Al Pastor Tacos · 9/10".</li>
+        </ul>
+        <p>Search stacks with the area, rating, and tag filters.</p>
+      </section>
+
+      <section class="help-section" id="areas">
+        <h2><span class="tab-icon flame-bg">📍</span> Areas, cities &amp; Homes</h2>
+        <p>Places are organized in three levels:</p>
+        <table class="field-table">
+          <tr><th>Level</th><th>Example</th></tr>
+          <tr><td>Area</td><td>Phoenix, Puerto Peñasco — the big buckets</td></tr>
+          <tr><td>Region</td><td>East Valley — optional grouping inside an area</td></tr>
+          <tr><td>City</td><td>Gilbert — what each restaurant picks</td></tr>
+        </table>
+        <p>Manage them in <strong>Settings → Areas &amp; Cities</strong>. Moving a city to a different region moves all its restaurants with it; renaming an area renames it everywhere.</p>
+        <h3>A Home for each area</h3>
+        <p>Tap <strong>Set Home</strong> under an area and search for the address, or use where you are now. With <strong>Home</strong> picked on the Restaurants tab, distances and the Nearest sort are measured from the Home of each restaurant's area — your house in Phoenix, your casa in Puerto Peñasco — instead of from where you're standing.</p>
+      </section>
+
+      <section class="help-section" id="directions">
+        <h2><span class="tab-icon">🚗</span> Directions</h2>
+        <p>The first time you tap <strong>Directions</strong>, you choose Apple Maps or Google Maps, and the app remembers. Change it any time in <strong>Settings → Directions</strong>. Google Maps opens in Safari if the app isn't installed.</p>
+      </section>
+
+      <section class="help-section" id="backup">
+        <h2><span class="tab-icon flame-bg">💾</span> Backup &amp; Restore</h2>
+        <p>With iCloud on, your notes sync automatically. A backup is an extra copy you keep yourself.</p>
+        <ul>
+          <li><strong>Settings → Export Backup</strong> makes one file — restaurants, visits, dishes, photos, areas, and Homes — named like <code>2026-11-10_1430_RestaurantNotes_Backup.json</code>. Save it to Files, AirDrop it to your Mac, or email it to yourself.</li>
+          <li><strong>Settings → Import Backup</strong> reads a backup file. It <strong>merges</strong>: things you already have are updated, new ones are added, and nothing is ever deleted.</li>
+        </ul>
+        <div class="tip"><strong>Size:</strong> photos make up most of a backup. Each one is saved at a size that looks sharp on your phone (a few hundred KB), so a year of dinners out stays manageable.</div>
+      </section>
+
+      <section class="help-section" id="faq">
+        <h2><span class="tab-icon">❓</span> FAQ</h2>
+
+        <details class="faq-item">
+          <summary>I went to a Want to Go place. Do I add it again?</summary>
+          <div class="faq-body">
+            <p>No. Open it and tap <strong>Log Visit</strong> or <strong>Add Dish</strong> — it moves to the Restaurants tab on its own, with your notes.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>My list is empty, but I know I have restaurants.</summary>
+          <div class="faq-body">
+            <p>A filter is probably still on — an area, a rating, or a tag chip. Tap <strong>Clear Filters</strong>.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>The same dish shows up twice.</summary>
+          <div class="faq-body">
+            <p>Dishes are grouped by name (capitals and accents don't matter), so "Margarita" and "House Margarita" are two different dishes. Edit one so the names match and they'll combine.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Apple Maps can't find the restaurant.</summary>
+          <div class="faq-body">
+            <p>Try fewer words, or switch the search between <strong>Near Me</strong> and your area's Home. Small places — especially outside the U.S. — aren't always in Apple Maps; just type the details in yourself.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Does it work without iCloud or without internet?</summary>
+          <div class="faq-body">
+            <p>Yes. Everything is stored on your phone; you can add restaurants and dishes with no signal. Only Apple Maps search and Directions need a connection, and iCloud catches up when you're back online.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Is there an iPad version?</summary>
+          <div class="faq-body">
+            <p>No — Restaurant Notes is made for iPhone. With iCloud on, your notes come along when you move to a new iPhone.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>How do I report a bug or ask for a feature?</summary>
+          <div class="faq-body">
+            <p>Head to the <a href="support.html">Support page</a> and send an email. Include the version from the Settings tab and what you expected versus what happened.</p>
+          </div>
+        </details>
+
+      </section>
+
+    </div>
+  </div>
+
+</div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>© 2026 Restaurant Notes · Built by Bruce Barclay</span>
+    <ul class="footer-links">
+      <li><a href="help.html">Help</a></li>
+      <li><a href="privacy.html">Privacy Policy</a></li>
+      <li><a href="support.html">Support</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>
